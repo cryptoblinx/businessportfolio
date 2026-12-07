@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/games/wizard-cat-cafe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>The Wizard Cat Office</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <canvas id="game" aria-label="3D office you walk around in"></canvas>
+
+  <header class="hud hud-top">
+    <section class="money" aria-label="Company money">
+      <span id="money">$0</span>
+      <span id="rate" class="rate">+$1/s</span>
+    </section>
+    <section class="objective" aria-label="Current objective">
+      <h2 id="heading"></h2>
+      <p id="objective"></p>
+    </section>
+  </header>
+
+  <button id="mute" type="button" class="hud mute" aria-pressed="false">Sound on</button>
+  <ul id="inventory" class="hud inventory" aria-label="Inventory" hidden></ul>
+  <p id="prompt" class="hud prompt" hidden></p>
+  <p id="toast" class="hud toast" role="status" hidden></p>
+
+  <nav id="touch" class="hud touch" aria-label="Touch controls" hidden>
+    <div id="touch-pad" class="pad" role="group" aria-label="Walk">
+      <span class="arrow arrow-up" aria-hidden="true">&#9650;</span>
+      <span class="arrow arrow-left" aria-hidden="true">&#9664;</span>
+      <span class="arrow arrow-right" aria-hidden="true">&#9654;</span>
+      <span class="arrow arrow-down" aria-hidden="true">&#9660;</span>
+    </div>
+    <div class="touch-actions">
+      <button id="touch-view" type="button" class="touch-small">View</button>
+      <button id="touch-jump" type="button" class="touch-small">Jump</button>
+      <button id="touch-use" type="button" class="touch-main">Use</button>
+    </div>
+  </nav>
+
+  <section id="dialogue" class="hud dialogue" aria-live="polite" hidden>
+    <h3 id="speaker"></h3>
+    <p id="line"></p>
+    <div id="choices" class="choices" hidden></div>
+    <span id="hint" class="hint">E or click to continue</span>
+  </section>
+
+  <main id="start" class="overlay">
+    <article class="card">
+      <p class="eyebrow">A three-floor office story</p>
+      <h1>The Wizard Cat Office</h1>
+      <p>Paw &amp; Parcel is an online shop run by cats, and it is buried in orders it handles by paw.
+        You are the new wizard. Walk around, talk to the cats, and automate the place one desk at a time.</p>
+      <dl class="controls for-touch">
+        <div><dt>Arrows</dt><dd>Walk</dd></div>
+        <div><dt>Drag</dt><dd>Look around</dd></div>
+        <div><dt>Use</dt><dd>Talk and use</dd></div>
+        <div><dt>Pinch</dt><dd>Zoom</dd></div>
+        <div><dt>Jump</dt><dd>Jump</dd></div>
+        <div><dt>View</dt><dd>Change view</dd></div>
+      </dl>
+      <dl class="controls for-keys">
+        <div><dt>W A S D</dt><dd>Walk</dd></div>
+        <div><dt>Mouse</dt><dd>Look around</dd></div>
+        <div><dt>E / Click</dt><dd>Talk and use</dd></div>
+        <div><dt>1 / 2</dt><dd>Approve or reject</dd></div>
+        <div><dt>Space</dt><dd>Jump</dd></div>
+        <div><dt>Q</dt><dd>Use your gadget</dd></div>
+        <div><dt>Scroll</dt><dd>Zoom</dd></div>
+        <div><dt>Tab</dt><dd>Change view</dd></div>
+        <div><dt>M</dt><dd>Sound on or off</dd></div>
+      </dl>
+      <button id="start-button" type="button" disabled>Clock in</button>
+      <p id="loading" class="loading">Loading the office…</p>
+    </article>
+  </main>
+
+  <section id="card" class="overlay" hidden>
+    <article class="card">
+      <p id="card-eyebrow" class="eyebrow"></p>
+      <h1 id="card-title"></h1>
+      <div id="card-body"></div>
+      <p id="card-next" class="next"></p>
+      <button id="card-button" type="button" hidden></button>
+      <a id="card-link" class="button-link" target="_blank" rel="noopener" hidden></a>
+    </article>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCopy } from '../content/copy';
+import Hero from './Hero.astro';
+import What from './What.astro';
+import Office from './Office.astro';
+import Company from './Company.astro';
+import Models from './Models.astro';
+import Games from './Games.astro';
+import Label from './Label.astro';
+import BookCall from './BookCall.astro';
+import LangSwitch from './LangSwitch.astro';
+interface Props { locale: 'en' | 'es' }
+const { locale } = Astro.props;
+const meta = getCopy(locale).meta;
+---
+<Base locale={locale} title={meta.title} description={meta.description}>
+  <LangSwitch locale={locale} />
+  <main>
+    <Hero locale={locale} />
+    <What locale={locale} />
+    <Office locale={locale} />
+    <Company locale={locale} />
+    <Models locale={locale} />
+    <Games locale={locale} />
+    <Label locale={locale} />
+    <BookCall locale={locale} />
+  </main>
+  <script>
+    // Some reloads restore the top of the page instead of the #section; land it once, only if the visitor has not scrolled yet.
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target) {
+      // Stop the browser restoring its own scroll position after ours on reload.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const land = () => { if (scrollY < 10 || Math.abs(target.getBoundingClientRect().top) > 10) target.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+      let touched = false;
+      addEventListener('wheel', () => { touched = true; }, { once: true, passive: true });
+      addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
+      addEventListener('load', () => { if (!touched) { land(); requestAnimationFrame(() => { if (!touched) land(); }); } });
+    }
+  </script>
+</Base>

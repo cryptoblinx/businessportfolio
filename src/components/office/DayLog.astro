@@ -1,0 +1,37 @@
+---
+import type { Copy } from '../../content/copy';
+interface Props { c: Copy['office'] }
+const { c } = Astro.props;
+---
+<div class="day">
+  <h3 class="sub-title">{c.dayTitle} <em>{c.dayTitleEm}</em></h3>
+  <ol>
+    {c.day.map((r, i) => (
+      <li class={`day-row${r.neededMe ? ' you' : ''}`} style={`--i:${i}`}>
+        <span class="mono time">{r.time}</span>
+        <span><b>{r.agent}</b> · {r.did}</span>
+        <span class="tag">{r.neededMe ? c.neededMe : c.doneAlone}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  const rows = document.querySelectorAll<HTMLElement>('#office .day-row');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.4 });
+  rows.forEach((r) => io.observe(r));
+</script>
+<style>
+  ol { list-style: none; margin: 0; padding: 0; }
+  .day-row { display: grid; grid-template-columns: 4rem 1fr auto; gap: 1rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); font-size: 1rem; font-variation-settings: 'wght' 420; }
+  .time { color: #8d8e98; font-size: .8rem; }
+  b { font-variation-settings: 'wght' 650; font-weight: normal; }
+  .tag { font: .72rem var(--font-mono); padding: .2rem .5rem; border-radius: 2px; background: #2b2c33; color: #c9cad2; white-space: nowrap; }
+  .you .tag { background: var(--amber); color: #111; }
+  @media (prefers-reduced-motion: no-preference) {
+    .day-row { opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; transition-delay: calc(var(--i) * 120ms); }
+    .day-row.in { opacity: 1; transform: none; }
+  }
+  @media (max-width: 520px) { .day-row { grid-template-columns: 3.2rem 1fr; } .tag { grid-column: 2; justify-self: start; } }
+</style>

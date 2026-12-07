@@ -1,0 +1,64 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+import { media, figure } from '../content/media';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).models;
+const sheet = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => media[`sheet-${i}`]);
+const outputs = [1, 2, 3].map((i) => media[`out-${i}`].src!);
+const steps = figure('models.steps');
+const labels = { step: c.stepWord, total: steps.isPlaceholder ? null : steps.value, generating: c.generating, consistency: c.consistency };
+---
+<section id="models" class="section models" data-outputs={JSON.stringify(outputs)} data-labels={JSON.stringify(labels)}>
+  <div class="split head">
+    <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+    <p class="lead">{c.intro}</p>
+  </div>
+  <div class="pipe">
+    <canvas class="fly" aria-hidden="true"></canvas>
+    <div>
+      <h3>{c.datasetLabel}</h3>
+      <div class="dataset">{sheet.map((m) => <img src={m.src} alt={m.alt} width="200" height="200" loading="lazy" decoding="async" />)}</div>
+      <p class="mono note">{c.datasetNote}</p>
+    </div>
+    <div>
+      <h3>{c.trainingLabel} <span class="arrow">→</span></h3>
+      <svg viewBox="0 0 140 110" aria-hidden="true">
+        <line x1="4" y1="102" x2="136" y2="102" /><line x1="4" y1="4" x2="4" y2="102" />
+        <path class="loss" d="M4 8 C20 40,30 62,50 74 S90 92,136 96" />
+        <circle class="loss-dot" r="3" cx="4" cy="8" />
+        <text x="8" y="14">{c.lossWord}</text>
+      </svg>
+      <p class="mono steps" aria-live="off"></p>
+      <p class="mono note">{c.trainingNote}</p>
+    </div>
+    <div>
+      <h3>{c.outputLabel}</h3>
+      <canvas class="out-canvas" width="180" height="320" role="img" aria-label={media['out-1'].alt}></canvas>
+      <p class="mono out-label">{c.generating}</p>
+    </div>
+  </div>
+</section>
+<script>
+  import { initModels } from '../scripts/models-anim';
+  const root = document.getElementById('models');
+  if (root) void initModels(root, JSON.parse(root.dataset.outputs!), JSON.parse(root.dataset.labels!));
+</script>
+<style>
+  .head { margin-bottom: clamp(2.5rem, 5vw, 5rem); }
+  .pipe { position: relative; display: grid; grid-template-columns: 1.3fr 1fr .75fr; gap: clamp(1rem, 4vw, 5rem); align-items: start; }
+  .fly { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  h3 { margin: 0 0 .8rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; font-variation-settings: 'wght' 650; }
+  .arrow { color: var(--amber); }
+  .dataset { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .dataset img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; filter: grayscale(.6) brightness(.6); transition: filter .6s; }
+  .dataset img.lit { filter: none; }
+  svg { width: 100%; display: block; }
+  svg line { stroke: #555; }
+  .loss { stroke: var(--amber); fill: none; stroke-width: 1.8; }
+  .loss-dot { fill: var(--amber-hi); }
+  svg text { font: 8px var(--font-mono); fill: #9a9ca6; }
+  .out-canvas { width: 100%; height: auto; aspect-ratio: 9/16; display: block; border-radius: 2px; background: #000; }
+  .mono { font-size: .72rem; color: #c9cad2; margin: .5rem 0 0; }
+  .note { color: #8d8e98; }
+  @media (max-width: 700px) { .pipe { grid-template-columns: 1fr 1fr; } .pipe > div:first-of-type { grid-column: 1 / -1; } }
+</style>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#161b2e">
+  <title>Dominó</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/games/domino/vendor/three/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app" class="app">
+    <header class="hud" aria-label="Marcador">
+      <output id="score-us" class="pill pill-us">Nosotros 0</output>
+      <p id="hand-label" class="hand-label"></p>
+      <output id="score-them" class="pill pill-them">Ellos 0</output>
+      <button id="mute" class="icon-button" type="button" aria-label="Silenciar sonido" aria-pressed="false">♪</button>
+    </header>
+
+    <section id="stage" class="stage" aria-label="Mesa de dominó">
+      <canvas id="table"></canvas>
+      <div id="avatars" class="avatars"></div>
+      <div id="targets" class="targets"></div>
+      <p id="stock" class="stock" hidden></p>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <nav id="actions" class="actions" aria-label="Acciones">
+      <button id="pass" class="action" type="button" hidden>Paso</button>
+      <button id="draw" class="action" type="button" hidden>Robar del pozo</button>
+    </nav>
+
+    <section id="hand" class="hand" aria-label="Tus fichas"></section>
+  </main>
+
+  <section id="start" class="screen" aria-labelledby="start-title">
+    <article class="card card-start">
+      <h1 id="start-title">Dominó</h1>
+      <p class="tagline">Venezolano, como en casa.</p>
+      <fieldset class="choice" id="choice-mode">
+        <legend>¿Cuántos juegan?</legend>
+        <button type="button" data-mode="4" class="chip is-on">De 4, en parejas</button>
+        <button type="button" data-mode="2" class="chip">De 2, mano a mano</button>
+      </fieldset>
+      <fieldset class="choice" id="choice-level">
+        <legend>Nivel de la computadora</legend>
+        <button type="button" data-level="facil" class="chip">Fácil</button>
+        <button type="button" data-level="medio" class="chip is-on">Medio</button>
+        <button type="button" data-level="master" class="chip">Máster</button>
+      </fieldset>
+      <fieldset class="choice" id="choice-target">
+        <legend>¿A cuántos puntos?</legend>
+        <button type="button" data-target="100" class="chip is-on">100</button>
+        <button type="button" data-target="150" class="chip">150</button>
+        <button type="button" data-target="200" class="chip">200</button>
+      </fieldset>
+      <button id="play" class="primary" type="button">Jugar</button>
+      <button id="resume" class="secondary" type="button" hidden>Continuar la partida</button>
+    </article>
+  </section>
+
+  <section id="summary" class="screen" hidden aria-live="polite">
+    <article class="card card-summary">
+      <p id="summary-badge" class="zapato" hidden><span aria-hidden="true">👞</span> ¡Zapato!</p>
+      <h2 id="summary-title"></h2>
+      <p id="summary-detail"></p>
+      <ul id="summary-hands" class="summary-hands"></ul>
+      <p id="summary-score" class="summary-score"></p>
+      <button id="summary-next" class="primary" type="button">Siguiente mano</button>
+      <button id="summary-exit" class="secondary" type="button">Salir al inicio</button>
+    </article>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

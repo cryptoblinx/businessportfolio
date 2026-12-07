@@ -1,0 +1,38 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+import { figure } from '../content/media';
+import Blueprint from './office/Blueprint.astro';
+import DayLog from './office/DayLog.astro';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).office;
+// Only real numbers are shown; unknown ones are left out until Jose passes them (media.ts).
+const known = c.figures.map((f) => ({ ...f, ...figure(f.key) })).filter((f) => !f.isPlaceholder);
+---
+<section id="office" class="section office">
+  <div class="split head">
+    <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+    <div>
+      <p class="lead">{c.intro}</p>
+      {known.length > 0 && (
+        <ul class="figures">
+          {known.map((f) => <li class="figure"><span class="mono num">{f.value}</span><span>{f.label}</span></li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+  <div class="body">
+    <Blueprint c={c} />
+    <DayLog c={c} />
+  </div>
+</section>
+<style>
+  .head { margin-bottom: clamp(3rem, 6vw, 6rem); }
+  .figures { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 2rem; }
+  .body { display: grid; gap: clamp(3rem, 5vw, 6rem); align-items: start; }
+  @media (min-width: 1024px) { .body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  .figure { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; color: var(--ink-dim); }
+  .num { font-size: 2rem; color: var(--amber); }
+  .office :global(.sub-title) { font-variation-settings: 'wdth' 72, 'wght' 820; text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2.5vw, 3rem); line-height: .92; margin: 0 0 1.5rem; }
+  .office :global(.sub-title em) { font-style: normal; color: var(--amber); }
+
+</style>

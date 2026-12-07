@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baraja del truco</title>
+  <style>
+    body { margin: 0; padding: 14px; background: #174c36; color: #f4efe2; font-family: "Segoe UI", system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: 1.2rem; }
+    p { margin: 0 0 12px; font-size: 0.85rem; opacity: 0.8; }
+    h2 { margin: 14px 0 6px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+    .row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+    .row svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
+    @media (max-width: 700px) { .row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <h1>Baraja del truco</h1>
+  <p>Las 40 cartas, con dibujo propio. La vira de este ejemplo es de oros: el caballo de oros es el perico y la sota de oros la perica.</p>
+  <main id="deck"></main>
+  <script type="module">
+    import { cardSvg, backSvg } from './game/cardart.js';
+    import { cardLabel } from './game/carddom.js';
+    import { isPerico, isPerica, SUIT_NAMES } from './rules/cards.js';
+
+    const vira = { n: 4, s: 'o' };
+    const deck = document.getElementById('deck');
+    for (const s of ['o', 'b', 'e', 'c']) {
+      const title = document.createElement('h2');
+      title.textContent = SUIT_NAMES[s];
+      const row = document.createElement('section');
+      row.className = 'row';
+      // Dibujos fijos de cardart.js: no entra texto de fuera.
+      row.innerHTML = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12].map((n) => {
+        const card = { n, s };
+        return cardSvg(card, { label: cardLabel(card, vira), gold: isPerico(card, vira) || isPerica(card, vira) });
+      }).join('');
+      deck.append(title, row);
+    }
+    const title = document.createElement('h2');
+    title.textContent = 'dorso';
+    const row = document.createElement('section');
+    row.className = 'row';
+    row.innerHTML = backSvg();
+    deck.append(title, row);
+  </script>
+</body>
+</html>

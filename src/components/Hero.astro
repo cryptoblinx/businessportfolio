@@ -1,0 +1,52 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+import { media } from '../content/media';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = getCopy(locale);
+const [first, ...rest] = c.name.split(' ');
+const fallback = media['hero-fallback'];
+---
+<div class="hero-track">
+<section id="hero" class="hero" data-state="loading" data-locale={locale}>
+  <img class="fallback" src={fallback.src} alt={fallback.alt} width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
+  <canvas aria-hidden="true"></canvas>
+  <div class="overlay" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="hero-text">
+    <h1 class="hero-name"><span>{first}</span> <span>{rest.join(' ')}</span></h1>
+    <p class="hero-headline">{c.headline}</p>
+    <a class="cta" href="#book">{c.cta}</a>
+  </div>
+  <script id="hero-copy" type="application/json" set:html={JSON.stringify(c.hero)} />
+</section>
+</div>
+
+<script>
+  import '../scripts/hero';
+</script>
+
+<style>
+  /* The scroll space for the chaos-to-order scene exists from the first paint, so nothing below jumps when the 3D starts. */
+  .hero-track { height: 220vh; }
+  .hero { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { .hero-track { height: auto; } }
+  .hero canvas, .hero .fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero .fallback { object-fit: cover; }
+  .hero[data-state='fallback'] canvas { display: none; }
+  .overlay { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+  .scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(70% 55% at 18% 88%, #0c0c0fee 0%, #0c0c0fb0 45%, #0c0c0f00 75%); }
+  .hero-text { position: absolute; left: var(--edge); right: var(--edge); bottom: 9vh; z-index: 4; max-width: 46rem; }
+  .hero-name { margin: 0 0 1.1rem; font-variation-settings: 'wdth' 72, 'wght' 820; font-size: clamp(52px, 8.2vw, 124px); line-height: .86; letter-spacing: -.01em; text-transform: uppercase; }
+  .hero-name span { display: block; }
+  .hero-headline { margin: 0; max-width: 38rem; font-variation-settings: 'wdth' 95, 'wght' 480; font-size: clamp(20px, 2.3vw, 32px); line-height: 1.12; }
+  .cta { display: inline-block; margin-top: 1.4rem; font-variation-settings: 'wdth' 120, 'wght' 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--amber); padding-bottom: 3px; pointer-events: auto; }
+  .cta:hover { color: var(--amber-hi); border-color: var(--amber-hi); }
+  .hero :global(.lab) { position: absolute; left: 0; top: 0; white-space: nowrap; font-variation-settings: 'wdth' 105, 'wght' 520; font-size: 11.5px; letter-spacing: .04em; color: var(--ink); background: #0c0c0fc8; padding: 3px 7px 4px 4px; border-radius: 2px; opacity: 0; transition: opacity .4s; will-change: transform, opacity; }
+  .hero :global(.lab::before) { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--amber); vertical-align: middle; margin-right: 6px; }
+  .hero :global(.lab small) { display: block; margin-left: 20px; font-size: 10px; opacity: .6; letter-spacing: .03em; }
+  .hero :global(.lab.chaos) { color: #b9bac2; }
+  .hero :global(.lab.chaos::before) { background: #6b6c75; }
+  .hero :global(.msg) { position: absolute; left: 0; top: 0; max-width: calc(100vw - 24px); white-space: normal; width: max-content; font-variation-settings: 'wght' 450; font-size: 11px; color: #111; background: var(--amber); padding: 4px 8px; border-radius: 2px; opacity: 0; transition: opacity .35s; }
+  .hero :global(.msg.chaos) { background: #3a3b42; color: #d8d8de; }
+</style>

@@ -1,0 +1,47 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+import { links } from '../content/media';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).label;
+const playlist = links.youtubePlaylist;
+const cover = links.youtubeCover;
+---
+<section id="label" class="section label">
+  <div class="split">
+  <div>
+  <h2 class="section-title"><span class="nowrap">{c.title}</span><br /><em>{c.titleEm}</em></h2>
+  <p class="lead">{c.intro}</p>
+  <ul class="links">
+    {c.links.map((l) => { const href = links[l.id]; return <li>{href ? <a href={href} rel="noopener" target="_blank">{l.label}</a> : <span class="is-placeholder" title="link pending">{l.label}</span>}</li>; })}
+  </ul>
+  </div>
+  {playlist
+    ? <button class="yt" type="button" data-list={playlist} style={cover ? `background-image:url(https://i.ytimg.com/vi/${cover}/hqdefault.jpg)` : undefined}><span>▶ {c.watch}</span></button>
+    : <div class="yt is-placeholder mono">YouTube</div>}
+  </div>
+</section>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('#label button.yt');
+  btn?.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${btn.dataset.list}&autoplay=1&mute=1`;
+    f.title = 'Vitamina Radio RX';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true;
+    f.className = 'yt';
+    btn.replaceWith(f);
+  });
+</script>
+<style>
+
+  .yt { display: flex; align-items: flex-end; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: #101115 center / cover; padding: 1rem; color: var(--ink); font: inherit; cursor: pointer; }
+  .yt span { background: var(--amber); color: #111; padding: .6rem 1rem; font-variation-settings: 'wght' 800; text-transform: uppercase; letter-spacing: .05em; font-size: .85rem; }
+  .yt.is-placeholder { align-items: center; justify-content: center; color: #8d8e98; cursor: default; background: repeating-linear-gradient(135deg, #1d1e23 0 10px, #22232a 10px 20px); border-style: dashed; }
+  :global(iframe.yt) { padding: 0; }
+  .links { list-style: none; display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 0; margin: 2rem 0 0; }
+  .label .section-title { margin-bottom: 1.5rem; font-size: clamp(2.2rem, 1rem + 3.4vw, 4.8rem); }
+  .nowrap { white-space: nowrap; }
+  .links a, .links span { font-variation-settings: 'wght' 700; text-transform: uppercase; letter-spacing: .05em; font-size: .9rem; color: var(--amber); text-decoration: none; border-bottom: 1px solid #e2a76f55; padding-bottom: 2px; }
+  .links a:hover { border-color: var(--amber); }
+  .links .is-placeholder { color: #8d8e98; border-bottom-style: dashed; }
+</style>

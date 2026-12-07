@@ -1,0 +1,42 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).games;
+---
+<section id="games" class="section games">
+  <div class="split head">
+    <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+    <p class="lead">{c.intro}</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label={c.title + ' ' + c.titleEm}>
+    {c.items.map((g, i) => <button role="tab" type="button" data-id={g.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{g.title}</button>)}
+  </div>
+  <div class="frame" role="tabpanel">
+    <div class="stage"><div class="poster" aria-hidden="true"></div><button class="close" type="button" hidden aria-label="Close game">✕</button></div>
+    <button class="play" type="button">▶ {c.play}</button>
+  </div>
+  {c.items.map((g, i) => <p class="blurb" data-id={g.id} hidden={i !== 0}>{g.blurb}</p>)}
+</section>
+<script>
+  import { initGames } from '../scripts/games';
+  const root = document.getElementById('games');
+  if (root) initGames(root);
+</script>
+<style>
+  .head { margin-bottom: clamp(2rem, 4vw, 4rem); }
+  .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  [role=tab] { font: inherit; font-variation-settings: 'wght' 600; font-size: .9rem; color: var(--ink); background: none; border: 1px solid #3b3c45; border-radius: 2px; padding: .5rem .9rem; cursor: pointer; }
+  [role=tab][aria-selected='true'] { border-color: var(--amber); color: var(--amber); }
+  .frame { position: relative; aspect-ratio: 16 / 9; max-height: 80vh; width: 100%; border: 1px solid var(--line); background: #101115; }
+  .stage, .poster { position: absolute; inset: 0; }
+  .poster { background: radial-gradient(60% 60% at 60% 40%, #2a2b31, #0c0c0f), url('/media/hero-fallback.webp') center / cover; opacity: .9; }
+  .stage :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  .playing .poster { display: none; }
+  .stage.full { position: fixed; inset: 0; z-index: 100; background: #000; }
+  .close { position: absolute; top: .6rem; right: .6rem; z-index: 2; width: 2.6rem; height: 2.6rem; border: 1px solid #3b3c45; border-radius: 2px; background: #0c0c0fdd; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+  .close[hidden] { display: none; }
+  .playing ~ .play { display: none; }
+  .play { position: absolute; left: 1.2rem; bottom: 1.2rem; background: var(--amber); color: #111; border: 0; border-radius: 2px; padding: .8rem 1.3rem; font: inherit; font-variation-settings: 'wght' 800; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+  .play:hover { background: var(--amber-hi); }  .blurb { margin: 1rem 0 0; color: var(--ink-dim); max-width: 60ch; }
+  @media (max-width: 600px) { .frame { aspect-ratio: 4 / 5; } .video { grid-template-columns: 1fr; } }
+</style>

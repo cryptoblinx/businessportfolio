@@ -1,0 +1,15 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).what;
+---
+<section id="what" class="section what">
+  <div class="split">
+    <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+    <div class="cols">{c.paragraphs.map((p) => <p class="lead">{p}</p>)}</div>
+  </div>
+</section>
+<style>
+  .cols { display: flex; flex-direction: column; gap: 1.2em; }
+  .cols p:first-child { color: var(--ink); }
+</style>

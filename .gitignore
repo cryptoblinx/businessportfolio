@@ -1,0 +1,13 @@
+node_modules/
+dist/
+var/
+.vercel/
+.env*
+.astro/
+.superpowers/
+test-results/
+playwright-report/
+
+.vercel
+.env*.local
+.claude/

@@ -1,0 +1,71 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).company;
+---
+<section id="company" class="section company">
+  <div class="split head">
+    <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+    <p class="lead">{c.intro}</p>
+  </div>
+  <div class="body">
+  <div>
+  <h3 class="sub">{c.painTitle} <em>{c.painTitleEm}</em></h3>
+  <div class="pains">
+    {c.painPoints.map((p) => (
+      <button class="pain" type="button" aria-pressed="false">
+        <span class="face front"><small>{p.dept}</small>“{p.complaint}”</span>
+        <span class="face back"><small>{c.solved}</small>{p.solvedBy}</span>
+      </button>
+    ))}
+  </div>
+  </div>
+  <div>
+  <h3 class="sub">{c.promotedTitle} <em>{c.promotedTitleEm}</em></h3>
+  <div class="curtain">
+    <div class="side before"><h4>{c.beforeLabel}</h4><ul>{c.before.map((t) => <li>{t}</li>)}</ul></div>
+    <div class="side after"><h4>{c.afterLabel}</h4><ul>{c.after.map((t) => <li>{t}</li>)}</ul><p class="sup">{c.supervise}</p></div>
+  </div>
+  </div>
+  </div>
+</section>
+
+<script>
+  import { initFlips } from '../scripts/flip';
+  const root = document.getElementById('company');
+  if (root) initFlips(root);
+</script>
+
+<style>
+  .head { margin-bottom: clamp(3rem, 6vw, 6rem); }
+  .body { display: grid; gap: clamp(3rem, 5vw, 6rem); align-items: start; }
+  @media (min-width: 1024px) { .body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .sub { font-variation-settings: 'wdth' 72, 'wght' 820; text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2.5vw, 3rem); line-height: .92; margin: 0 0 1.5rem; }
+  .sub em { font-style: normal; color: var(--amber); }
+  .pains { display: grid; gap: .8rem; }
+  .pain { position: relative; height: 5.2rem; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; perspective: 700px; }
+  .face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: .7rem 1rem; border-radius: 2px; backface-visibility: hidden; transition: transform .7s cubic-bezier(.16,1,.3,1); font-size: 1rem; line-height: 1.3; }
+  .face small { font-size: .7rem; letter-spacing: .05em; opacity: .65; text-transform: uppercase; margin-bottom: .2rem; }
+  .front { background: #22232a; color: #c9cad2; }
+  .back { background: var(--amber); color: #141414; transform: rotateX(180deg); font-variation-settings: 'wght' 560; }
+  .back small { opacity: 1; }
+  .pain[aria-pressed='true'] .front { transform: rotateX(-180deg); }
+  .pain[aria-pressed='true'] .back { transform: rotateX(0); }
+  .curtain { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+  .side { padding: 1.4rem 1.6rem; }
+  .before { background: #18191d; }
+  .after { background: #0f0f12; text-align: right; }
+  h4 { margin: 0 0 1rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; font-variation-settings: 'wght' 650; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0 0 .5rem; font-size: 1rem; }
+  .before li::before { content: '□ '; opacity: .5; }
+  .after li::before { content: '✓ '; color: var(--amber); }
+  .sup { display: inline-block; margin-top: 1rem; padding: .5rem .8rem; border: 1px solid var(--amber); }
+  @media (max-width: 640px) {
+    .pain { height: 6.4rem; }
+    .curtain { grid-template-columns: 1fr; }
+    .side { padding: 1rem; }
+    .after { text-align: left; border-top: 1px solid var(--amber); }
+    li { font-size: .95rem; }
+  }
+</style>

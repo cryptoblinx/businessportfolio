@@ -1,0 +1,16 @@
+:root {
+  --bg-0: #0c0c0f;
+  --bg-1: #2a2b31;
+  --ink: #f1efe9;
+  --ink-dim: #c9cad2;
+  --amber: #e2a76f;
+  --amber-hi: #ffc58a;
+  --line: #2e2f37;
+  --font-sans: 'Anybody Variable', system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
+  --space-section: clamp(4rem, 3rem + 6vw, 10rem);
+  --pad-x: clamp(1.25rem, 4vw, 6vw);
+  --maxw: 1440px;
+  /* Side padding that also centres the content once the screen is wider than --maxw. */
+  --edge: max(var(--pad-x), calc((100vw - var(--maxw)) / 2));
+}

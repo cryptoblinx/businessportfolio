@@ -1,0 +1,59 @@
+---
+import { getCopy, type Locale } from '../content/copy';
+import { links } from '../content/media';
+interface Props { locale: Locale }
+const c = getCopy(Astro.props.locale).book;
+const cal = links.cal;
+---
+<section id="book" class="section book">
+  <canvas class="calm" aria-hidden="true"></canvas>
+  <div class="inner split">
+    <div>
+      <h2 class="section-title">{c.title}<br /><em>{c.titleEm}</em></h2>
+      <p class="lead">{c.intro}</p>
+      <p class="contact">
+        {cal ? <a class="fallback" href={`https://cal.com/${cal}`} rel="noopener" target="_blank">{c.fallback} →</a> : <span class="fallback is-placeholder">{c.fallback}</span>}
+        {links.linkedin && <a class="fallback" href={links.linkedin} rel="noopener" target="_blank">LinkedIn →</a>}
+      </p>
+    </div>
+    {cal && <div class="cal-inline" data-cal={cal}></div>}
+  </div>
+</section>
+<script>
+  import { mountWhenNear, mountCal } from '../scripts/lazy-embed';
+  const host = document.querySelector<HTMLElement>('#book .cal-inline');
+  if (host) mountWhenNear(host, () => mountCal(host, host.dataset.cal!));
+
+  // A calm version of the hero's network behind the booking form.
+  const cv = document.querySelector<HTMLCanvasElement>('#book .calm');
+  if (cv) {
+    const x = cv.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pts = Array.from({ length: 46 }, () => ({ x: 0.35 + Math.random() * 0.65, y: Math.random(), vx: (Math.random() - 0.5) * 0.0002, vy: (Math.random() - 0.5) * 0.0002 }));
+    const draw = () => {
+      if (!x) return;
+      const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== w * d) { cv.width = w * d; cv.height = h * d; }
+      x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+      for (const p of pts) { if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0.3 || p.x > 1) p.vx *= -1; if (p.y < 0 || p.y > 1) p.vy *= -1; } }
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const dx = (pts[i].x - pts[j].x) * w, dy = (pts[i].y - pts[j].y) * h, dd = dx * dx + dy * dy;
+        if (dd < 9000) { x.strokeStyle = `rgba(226,167,111,${0.16 * (1 - dd / 9000)})`; x.beginPath(); x.moveTo(pts[i].x * w, pts[i].y * h); x.lineTo(pts[j].x * w, pts[j].y * h); x.stroke(); }
+      }
+      x.fillStyle = 'rgba(210,212,220,.6)';
+      for (const p of pts) { x.beginPath(); x.arc(p.x * w, p.y * h, 2.2, 0, 7); x.fill(); }
+    };
+    if (still) draw();
+    else { let on = false; new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) loop(); }).observe(cv); const loop = () => { if (!on) return; draw(); requestAnimationFrame(loop); }; }
+  }
+</script>
+<style>
+  .book { min-height: 100vh; overflow: hidden; }
+  .calm { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .6; }
+  .inner { position: relative; z-index: 1; }
+  .book .section-title { margin-bottom: 1.5rem; }
+  .cal-inline { width: 100%; min-height: 34rem; overflow: auto; }
+  .contact { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0 0; }
+  .fallback { display: inline-block; font-variation-settings: 'wght' 700; text-transform: uppercase; letter-spacing: .05em; color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--amber); }
+  .fallback.is-placeholder { color: #8d8e98; border-bottom-style: dashed; }
+</style>

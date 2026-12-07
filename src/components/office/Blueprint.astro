@@ -1,0 +1,54 @@
+---
+import type { Copy } from '../../content/copy';
+interface Props { c: Copy['office'] }
+const { c } = Astro.props;
+// Box positions in a 520×430 drawing; order matches c.blueprint.
+const POS: Record<string, { x: number; y: number; h: number; amber?: boolean }> = {
+  triggers: { x: 24, y: 40, h: 50 },
+  queue: { x: 232, y: 40, h: 50, amber: true },
+  agents: { x: 440, y: 26, h: 78 },
+  gateway: { x: 440, y: 150, h: 64 },
+  brain: { x: 232, y: 150, h: 64 },
+  approval: { x: 232, y: 262, h: 64, amber: true },
+  ledger: { x: 24, y: 262, h: 64 },
+};
+const W = 176;
+const flows = ['M200 65 H232', 'M408 65 H440', 'M528 104 V150', 'M440 182 H408', 'M528 214 V294 H408', 'M232 294 H200'];
+---
+<figure class="bp">
+  <h3 class="sub-title">{c.blueprintTitle} <em>{c.blueprintTitleEm}</em></h3>
+  <svg viewBox="0 0 640 350" role="img" aria-label={c.blueprint.map((b) => b.title).join(', ')}>
+    {flows.map((d) => <path class="flow" d={d} />)}
+    {c.blueprint.map((b) => {
+      const p = POS[b.id];
+      return (
+        <g class={`bp-box${p.amber ? ' amber' : ''}`} transform={`translate(${p.x} ${p.y})`}>
+          <rect width={W} height={p.h} rx="2" />
+          <text class="bp-title" x="10" y="19">{b.title}</text>
+          {b.lines.map((l, i) => <text class="bp-line" x="10" y={35 + i * 14}>{l}</text>)}
+        </g>
+      );
+    })}
+  </svg>
+  <ol class="bp-list">
+    {c.blueprint.map((b) => <li class={POS[b.id].amber ? 'amber' : ''}><b>{b.title}</b><span class="mono">{b.lines.join(' · ')}</span></li>)}
+  </ol>
+</figure>
+<style>
+  .bp { margin: 0; }
+  svg { width: 100%; height: auto; display: block; }
+  rect { fill: #15161b; stroke: #4a4b55; }
+  .amber rect { stroke: var(--amber); }
+  .bp-title { font-family: var(--font-sans); font-variation-settings: 'wght' 650; font-size: 12.5px; fill: var(--ink); }
+  .bp-line { font-family: var(--font-mono); font-size: 9.5px; fill: #c9cad2; }
+  .flow { stroke: var(--amber); fill: none; stroke-dasharray: 4 6; }
+  @media (prefers-reduced-motion: no-preference) { .flow { animation: dash 1.6s linear infinite; } }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  .bp-list { display: none; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .bp-list li { position: relative; display: flex; flex-direction: column; gap: .2rem; padding: .7rem .9rem; margin-bottom: 1.1rem; background: #15161b; border: 1px solid #4a4b55; }
+  .bp-list li.amber { border-color: var(--amber); }
+  .bp-list li:not(:last-child)::after { content: ''; position: absolute; left: 1.2rem; bottom: -1.15rem; height: 1.1rem; border-left: 1px dashed var(--amber); }
+  .bp-list b { font-variation-settings: 'wght' 650; font-weight: normal; }
+  .bp-list .mono { font-size: .72rem; color: #c9cad2; }
+  @media (max-width: 640px) { svg { display: none; } .bp-list { display: block; } }
+</style>
